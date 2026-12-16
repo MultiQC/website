@@ -61,6 +61,14 @@
   to = "/.well-known/atproto-did"
   status = 200
 
+# og:image of every MultiQC report, so this URL must keep working.
+# 302 so the target can move without crawlers caching the redirect forever.
+[[redirects]]
+  from = "https://multiqc.info/og/report.png"
+  to = "https://raw.githubusercontent.com/MultiQC/MultiQC/main/docs/multiqc_report_social_card.png"
+  status = 302
+  force = true
+
 # Put last, more specific redirects above
 [[redirects]]
   from = "https://multiqc.info/*"
