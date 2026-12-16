@@ -5,15 +5,26 @@
   import { currentDirectory } from "@components/store";
 
   import { onMount } from "svelte";
+  interface Props {
+    btn_choose_dir?: import("svelte").Snippet;
+    btn_run_multiQC?: import("svelte").Snippet;
+    btn_open_report?: import("svelte").Snippet;
+    spinner?: import("svelte").Snippet;
+    // Astro passes its named slots as snippet props; this only satisfies its type check
+    children?: import("svelte").Snippet;
+  }
+
+  let { btn_choose_dir, btn_run_multiQC, btn_open_report, spinner }: Props = $props();
 
   let pyodideWorker: Worker;
-  let browser_supported = false;
-  let pyodide_ready = false;
-  let files = "";
-  let terminal_command = "";
-  let multiqc_ran = "";
+  let browser_supported = $state(false);
+  let pyodide_ready = $state(false);
+  let files = $state("");
+  let terminal_command = $state("");
+  let multiqc_ran = $state("");
 
-  $: stdout = "";
+  let stdout = $state("");
+
   async function select_directory() {
     if (!pyodide_ready) {
       alert("Please wait for Pyodide to initialize before adding files.");
@@ -22,8 +33,11 @@
       alert("Only one directory can be added currently.");
       return;
     } else {
-      const dirHandle = await window.showDirectoryPicker();
-      currentDirectory.set(dirHandle);
+      try {
+        currentDirectory.set(await window.showDirectoryPicker());
+      } catch (e) {
+        if (!(e instanceof DOMException && e.name === "AbortError")) throw e;
+      }
     }
   }
   currentDirectory.subscribe((value) => {
@@ -64,7 +78,7 @@ multiqc.run('/data', cfg=ClConfig(no_ansi=True, no_version_check=True, force=Tru
 
   onMount(async () => {
     browser_supported = window.showDirectoryPicker !== undefined;
-    pyodideWorker = new Worker("/run_deps/pyodideWorker.js");
+    pyodideWorker = new Worker("/run_deps/pyodideWorker.js", { type: "module" });
     pyodideWorker.onmessage = (event) => {
       // Handle data coming back from the worker
       const { type, status, report, error, pythonStdout, pythonStderr } = event.data;
@@ -127,9 +141,9 @@ multiqc.run('/data', cfg=ClConfig(no_ansi=True, no_version_check=True, force=Tru
           size="md"
           classes="mb-4 mr-2"
           disabled={!browser_supported || !pyodide_ready || $currentDirectory}
-          on:click={select_directory}
+          onclick={select_directory}
         >
-          <slot name="btn_choose_dir" />Step 1 - Choose Directory
+          {@render btn_choose_dir?.()}Step 1 - Choose Directory
         </Button>
       </p>
       <p>
@@ -139,9 +153,9 @@ multiqc.run('/data', cfg=ClConfig(no_ansi=True, no_version_check=True, force=Tru
           size="md"
           classes="mb-4 mr-2"
           disabled={!$currentDirectory || terminal_command.length > 0 || multiqc_ran.length > 0}
-          on:click={run_multiqc}
+          onclick={run_multiqc}
         >
-          <slot name="btn_run_multiQC" />Step 2 - Run MultiQC
+          {@render btn_run_multiQC?.()}Step 2 - Run MultiQC
         </Button>
       </p>
       <p>
@@ -151,27 +165,25 @@ multiqc.run('/data', cfg=ClConfig(no_ansi=True, no_version_check=True, force=Tru
           size="md"
           classes="mr-2"
           disabled={multiqc_ran !== "successful"}
-          on:click={open_report}
+          onclick={open_report}
         >
-          <slot name="btn_open_report" />{multiqc_ran === "failed"
+          {@render btn_open_report?.()}{multiqc_ran === "failed"
             ? "No report generated"
             : "Step 3 - Open Report"}
         </Button>
       </p>
     </div>
-    <FileDropZone {pyodide_ready} {files} {browser_supported}>
-      <slot name="spinner" slot="spinner" />
-    </FileDropZone>
+    <FileDropZone {pyodide_ready} {files} {browser_supported} {spinner} />
   </div>
   <!-- MultiQC "terminal" -->
   <div class="w-full">
     <Terminal {files} {terminal_command} {stdout} {multiqc_ran}>
-      <Button variant="primary" size="sm" on:click={run_multiqc} slot="run_multiqc_btn"
-        >Run MultiQC</Button
-      >
-      <Button variant="primary" size="sm" on:click={open_report} slot="open_report_btn"
-        >Open report</Button
-      >
+      {#snippet run_multiqc_btn()}
+        <Button variant="primary" size="sm" onclick={run_multiqc}>Run MultiQC</Button>
+      {/snippet}
+      {#snippet open_report_btn()}
+        <Button variant="primary" size="sm" onclick={open_report}>Open report</Button>
+      {/snippet}
     </Terminal>
   </div>
 </div>

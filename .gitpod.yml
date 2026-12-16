@@ -1,11 +1,10 @@
 # Commands to start on workspace startup
 tasks:
   - name: Setup & Build
-    before: git clone --depth 1 https://github.com/MultiQC/MultiQC.git ../MultiQC
-    init: npm install
+    init: npm ci
     command: npm run dev
 
 # Ports to expose on workspace startup
 ports:
-  - port: 3000
+  - port: 4321
     onOpen: open-preview

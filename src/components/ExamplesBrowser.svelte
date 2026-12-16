@@ -1,43 +1,47 @@
 <script lang="ts">
-  export let items: {
-    data: {
-      title: string;
-      embed: string;
-    };
-    slug: string;
-  }[];
-  export let hasDetails = false;
-  let active = 0;
+  let active = $state(0);
   let setActive = (index: number) => {
     active = index;
   };
   import Button from "@components/Button.svelte";
+  interface Props {
+    items: {
+      data: {
+        title: string;
+        embed: string;
+      };
+      id: string;
+    }[];
+    hasDetails?: boolean;
+  }
+
+  let { items, hasDetails = false }: Props = $props();
 </script>
 
-<div class="overflow-hidden rounded-md border border-gray-200 text-gray-800 shadow">
+<div class="not-prose overflow-hidden rounded-md border border-gray-200 text-gray-800 shadow">
   <div class="overflow-hidden rounded-md border border-gray-200 shadow">
     {#if items.length === 1}
       <div class="flex border-b border-gray-200 bg-gray-100">
-        <div class="flex px-4 pb-2 pt-4">
+        <div class="flex px-4 pt-4 pb-2">
           <img src="/logos/multiqc_icon_color.svg" alt="MultiQC Logo" class="my-0 mr-2 h-5 w-5" />
-          <span class="typo-small -mt-0.5">
+          <span class="-mt-0.5 typo-small">
             Example Report: {items[0].data.title}
           </span>
         </div>
       </div>
     {:else}
       <div class="flex border-b border-gray-200 bg-gray-100">
-        <div class="flex px-4 pb-2 pt-4 lg:w-[250px]">
+        <div class="flex px-4 pt-4 pb-2 lg:w-[250px]">
           <img src="/logos/multiqc_icon_color.svg" alt="MultiQC Logo" class="mr-2 h-5 w-5" />
-          <span class="typo-small -mt-0.5">Example Reports</span>
+          <span class="-mt-0.5 typo-small">Example Reports</span>
         </div>
         <div class="flex pt-2">
           {#each items as item, index (index)}
             <div id={`example-report-btn-${item.data.title}`}>
               <button
-                class={"typo-small bg-gray-2 h-full rounded-t-sm px-4 " +
+                class={"bg-gray-2 h-full rounded-t-sm px-4 typo-small " +
                   (index !== active ? "hover:bg-white" : "bg-gray-200 hover:bg-gray-200")}
-                on:click={() => {
+                onclick={() => {
                   setActive(index);
                 }}
               >
@@ -49,7 +53,7 @@
         {#if hasDetails}
           <div class="grow px-4 py-2 text-right">
             <Button
-              to={"/example-reports/" + items[active].slug}
+              to={"/example-reports/" + items[active].id}
               variant="secondary"
               size="sm"
               forceLight
@@ -66,7 +70,7 @@
         src={items[active].data.embed}
         title="Example Report"
         class="h-[600px] w-full"
-      />
+      ></iframe>
     </div>
   </div>
 </div>

@@ -1,24 +1,21 @@
-export const prerender = false;
+import type { APIRoute } from "astro";
+import satori from "satori";
 // @ts-ignore: no types
-import sharp from "sharp";
-// @ts-ignore: no types
-import initYoga from "yoga-wasm-web/asm";
-// @ts-ignore: no types
+import background from "@assets/images/background.png?inline";
 import { html } from "satori-html";
-import satori, { init as initSatori } from "satori/wasm";
+import sharp from "sharp";
+import logo from "../../public/logos/multiqc_logo_darkbg.png?inline";
 
-const YOGA = initYoga();
-initSatori(YOGA);
+export const prerender = false;
 
-export const get: APIRoute = async ({ params, request }) => {
+export const GET: APIRoute = async ({ request }) => {
   const searchParams = new URL(request.url).searchParams;
   const args = Object.fromEntries(searchParams);
   const title = args.title ? args.title : "";
-  const url_base = "https://multiqc.info";
   const html_string = `
   <div class="container wrapper">
     <div class="logo_container">
-      <img src="${url_base}/logos/multiqc_logo_darkbg.png" style="width: 800px;" />
+      <img src="${logo}" style="width: 800px;" />
     </div>
     <div class="text_container">
       ${args.section ? `<div class="section"><h2>${args.section}</h2></div>` : ""}
@@ -36,7 +33,7 @@ export const get: APIRoute = async ({ params, request }) => {
       font-size: 32px;
       font-weight: 600;
       color: #F8F9FA;
-      background-image: url("${url_base}/images/background.png");
+      background-image: url("${background}");
     }
     .logo_container {
       display: flex;
@@ -105,7 +102,7 @@ type ImageOptions = {
 
 async function generateImage(jsx: any, { width, height, debug }: ImageOptions) {
   const roboto500 = await fetch(
-    "https://cdn.jsdelivr.net/npm/@fontsource/roboto/files/roboto-latin-500-normal.woff"
+    "https://cdn.jsdelivr.net/npm/@fontsource/roboto/files/roboto-latin-500-normal.woff",
   ).then((res) => res.arrayBuffer());
   const svg = await satori(jsx, {
     debug: debug,
