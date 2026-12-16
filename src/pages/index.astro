@@ -33,9 +33,10 @@ const latestRelease = await fetch("https://api.github.com/repos/MultiQC/MultiQC/
     }
   });
 
-const exampleReports = (await getCollection("example-reports")).sort(
-  (a, b) => a.data.priority - b.data.priority,
-);
+const exampleReports = (await getCollection("example-reports"))
+  .sort((a, b) => a.data.priority - b.data.priority)
+  // Only send what the island needs, not the rendered Markdown
+  .map(({ id, data: { title, embed } }) => ({ id, data: { title, embed } }));
 ---
 
 <BaseLayout
@@ -59,7 +60,8 @@ const exampleReports = (await getCollection("example-reports")).sort(
                 target="_blank"
                 class="typo-small group mt-4 inline-block text-gray-400 transition-colors hover:text-gray-100"
               >
-                by <Icon
+                by{" "}
+                <Icon
                   name="seqera-logo-mono"
                   title="Seqera logo"
                   class="ml-2 inline h-12 w-28 fill-current opacity-50 transition-opacity group-hover:opacity-100"
@@ -67,34 +69,30 @@ const exampleReports = (await getCollection("example-reports")).sort(
               </a>
             </div>
             <div class="grow pt-6">
-              {
-                latestRelease && (
-                  <>
-                    <a
-                      href="https://github.com/MultiQC/MultiQC/releases"
-                      class="typo-small block text-xs text-gray-300 transition-colors hover:text-gray-100"
-                    >
-                      Latest release: <strong class="ml-2">{latestRelease.latest}</strong>
-                    </a>
-                    <ReleasedAgo released_time={latestRelease.latest_published_at} client:load />
-                  </>
-                )
-              }
-              <div
-                class="hidden w-28 opacity-80 transition-opacity hover:opacity-100 lg:inline-block"
-              >
+              {latestRelease && (
+                <>
+                  <a
+                    href="https://github.com/MultiQC/MultiQC/releases"
+                    class="typo-small block text-xs text-gray-300 transition-colors hover:text-gray-100"
+                  >
+                    Latest release: <strong class="ml-2">{latestRelease.latest}</strong>
+                  </a>
+                  <ReleasedAgo released_time={latestRelease.latest_published_at} client:load />
+                </>
+              )}
+              <div class="hidden w-28 opacity-80 transition-opacity hover:opacity-100 lg:inline-block">
                 <span
                   class="__dimensions_badge_embed__ inline-block"
                   data-doi="10.1093/bioinformatics/btw354"
                   data-legend="never"
-                  data-style="large_rectangle"></span>
+                  data-style="large_rectangle"
+                ></span>
                 <script async src="https://badge.dimensions.ai/badge.js" charset="utf-8"></script>
               </div>
             </div>
           </div>
 
-          {
-            /*
+          {/*
           <div class="rounded-sm bg-gradient-to-r from-pink-300 to-blue-300 text-gray-800">
             <div class="container-lg py-4">
               <div class="inline flex-row sm:flex">
@@ -117,8 +115,7 @@ const exampleReports = (await getCollection("example-reports")).sort(
               </div>
             </div>
           </div>
-          */
-          }
+          */}
 
           <h1 class="typo-h4 mt-8">
             Aggregate results from bioinformatics analyses across many samples into a single report
@@ -238,9 +235,7 @@ const exampleReports = (await getCollection("example-reports")).sort(
           </div>
           <div class="mt-5">
             <div class="overflow-hidden rounded-md border border-blue-600 bg-gray-800 shadow">
-              <div
-                class="flex items-center justify-center border-b border-blue-600 bg-blue-600 py-2"
-              >
+              <div class="flex items-center justify-center border-b border-blue-600 bg-blue-600 py-2">
                 <Icon name="mdi:terminal" class="mr-3 h-6 w-6" />
                 <span class="typo-intro">Quick install</span>
               </div>
@@ -378,32 +373,28 @@ const exampleReports = (await getCollection("example-reports")).sort(
       <h2 class="typo-h3 mx-auto mb-4 max-w-5xl">
         Install from the
         <a href="https://pypi.python.org/pypi/multiqc" class="typo-link-no-underline">
-          Python Package Index</a
-        >
+          Python Package Index
+        </a>
         or
         <a
           href="https://bioconda.github.io/recipes/multiqc/README.html"
           class="typo-link-no-underline"
         >
-          Bioconda</a
-        >
+          Bioconda
+        </a>
       </h2>
       <p class="typo-blockquote mx-auto mb-3 max-w-5xl">
         To install MultiQC, simply run
-        <code
-          class="text-md rounded-sm bg-gray-200 px-2 tracking-tighter text-zinc-800 dark:bg-gray-800/50 dark:text-white"
-        >
-          pip install multiqc</code
-        >
+        <code class="text-md rounded-sm bg-gray-200 px-2 tracking-tighter text-zinc-800 dark:bg-gray-800/50 dark:text-white">
+          pip install multiqc
+        </code>
         on the command line.
       </p>
       <p class="typo-blockquote mx-auto mb-3 max-w-5xl">
         If you use conda, you can run
-        <code
-          class="text-md rounded-sm bg-gray-200 px-2 tracking-tighter text-zinc-800 dark:bg-gray-800/50 dark:text-white"
-        >
-          conda install multiqc</code
-        >
+        <code class="text-md rounded-sm bg-gray-200 px-2 tracking-tighter text-zinc-800 dark:bg-gray-800/50 dark:text-white">
+          conda install multiqc
+        </code>
         instead.
       </p>
       <p class="typo-blockquote mx-auto mb-3 max-w-5xl">
@@ -437,7 +428,7 @@ const exampleReports = (await getCollection("example-reports")).sort(
   </div>
 </BaseLayout>
 
-<script client:load>
+<script is:inline>
   // Redirect anchor links from old website
   const urlHashRedirects = {
     "#supported-tools": "/modules",

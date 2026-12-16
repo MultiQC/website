@@ -28,9 +28,10 @@ import { Icon } from "astro-icon/components";
   <div class="row">
     <div class="col-full md:col-6 mb-8">
       <span
-        class="__dimensions_badge_embed__ !text-center md:!text-right"
+        class="__dimensions_badge_embed__ text-center! md:text-right!"
         data-doi="10.1093/bioinformatics/btw354"
-        data-legend="always"></span>
+        data-legend="always"
+      ></span>
       <script async src="https://badge.dimensions.ai/badge.js" charset="utf-8"></script>
     </div>
     <div class="col-full md:col-6 mb-8">
@@ -71,7 +72,9 @@ import { Icon } from "astro-icon/components";
           <abbr title="PubMed ID">PMID</abbr>:
         </dt>
         <dd class="col-10">
-          <a href="http://www.ncbi.nlm.nih.gov/pubmed/27312411" class="typo-link">27312411</a>
+          <a href="http://www.ncbi.nlm.nih.gov/pubmed/27312411" class="typo-link">
+            27312411
+          </a>
           <button
             class="copy-btn ml-5 text-xs opacity-60 transition-opacity hover:opacity-100"
             data-copytext="27312411"
@@ -94,23 +97,26 @@ import { Icon } from "astro-icon/components";
     <h2 class="typo-h3 my-4">Abstract</h2>
 
     <p class="typo-body custom my-4">
-      <span class="mr-1 font-semibold underline">Motivation:</span> Fast and accurate quality control
-      is essential for studies involving next-generation sequencing data. Whilst numerous tools exist
-      to quantify QC metrics, there is no common approach to flexibly integrate these across tools and
-      large sample sets. Assessing analysis results across an entire project can be time consuming and
-      error prone; batch effects and outlier samples can easily be missed in the early stages of analysis.
+      <span class="mr-1 font-semibold underline">Motivation:</span> Fast and accurate quality
+      control is essential for studies involving next-generation sequencing data. Whilst numerous
+      tools exist to quantify QC metrics, there is no common approach to flexibly integrate these
+      across tools and large sample sets. Assessing analysis results across an entire project can be
+      time consuming and error prone; batch effects and outlier samples can easily be missed in the
+      early stages of analysis.
     </p>
     <p class="typo-body my-4">
-      <span class="mr-1 font-semibold underline">Results:</span> We present MultiQC, a tool to create
-      a single report visualising output from multiple tools across many samples, enabling global trends
-      and biases to be quickly identified. MultiQC can plot data from many common bioinformatics tools
-      and is built to allow easy extension and customization.
+      <span class="mr-1 font-semibold underline">Results:</span> We present MultiQC, a tool to
+      create a single report visualising output from multiple tools across many samples, enabling
+      global trends and biases to be quickly identified. MultiQC can plot data from many common
+      bioinformatics tools and is built to allow easy extension and customization.
     </p>
     <p class="typo-body my-4">
-      <span class="mr-1 font-semibold underline">Availability:</span> MultiQC is available with an GNU
-      GPLv3 license on GitHub, the Python Package Index and Bioconda. Documentation and example reports
-      available at{" "}
-      <a href="https://multiqc.info/" class="typo-link">https://multiqc.info/</a>
+      <span class="mr-1 font-semibold underline">Availability:</span> MultiQC is available with an
+      GNU GPLv3 license on GitHub, the Python Package Index and Bioconda. Documentation and example
+      reports available at{" "}
+      <a href="https://multiqc.info/" class="typo-link">
+        https://multiqc.info/
+      </a>
     </p>
     <p class="typo-small my-12 text-gray-600 dark:text-gray-400">
       This is an Open Access article distributed under the terms of the
@@ -153,11 +159,11 @@ import { Icon } from "astro-icon/components";
           button.remove();
         } else {
           button.addEventListener("click", async (e) => {
-            await copyCode(e.currentTarget);
+            await copyCode(e.currentTarget as HTMLElement);
           });
         }
       });
-      async function copyCode(btn) {
+      async function copyCode(btn: HTMLElement) {
         // visual feedback that task is completed
         btn.children[0].classList.add("hidden");
         btn.children[1].classList.remove("hidden");
@@ -166,7 +172,7 @@ import { Icon } from "astro-icon/components";
           btn.children[1].classList.add("hidden");
         }, 3000);
         confetti({ origin: { y: 1 } });
-        await navigator.clipboard.writeText(btn.getAttribute("data-copytext"));
+        await navigator.clipboard.writeText(btn.dataset.copytext ?? "");
       }
     }, 100);
   };

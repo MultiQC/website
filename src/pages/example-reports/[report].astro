@@ -1,6 +1,6 @@
 ---
 import PageLayout from "@layouts/PageLayout.astro";
-import { getCollection } from "astro:content";
+import { getCollection, render } from "astro:content";
 import Button from "@components/Button.svelte";
 import ExamplesBrowser from "@components/ExamplesBrowser.svelte";
 
@@ -8,12 +8,12 @@ import ExamplesBrowser from "@components/ExamplesBrowser.svelte";
 export async function getStaticPaths() {
   const reports = await getCollection("example-reports");
   return reports.map((report) => ({
-    params: { report: report.slug },
+    params: { report: report.id },
     props: { report },
   }));
 }
 const { report } = Astro.props;
-const { Content } = await report.render();
+const { Content } = await render(report);
 ---
 
 <PageLayout title={report.data.title} subtitle={report.data.description}>

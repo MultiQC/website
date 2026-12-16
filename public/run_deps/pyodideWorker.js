@@ -1,4 +1,4 @@
-importScripts("https://cdn.jsdelivr.net/pyodide/v0.26.2/full/pyodide.js");
+import { loadPyodide } from "https://cdn.jsdelivr.net/pyodide/v314.0.8/full/pyodide.mjs";
 
 async function loadAndRunPython() {
   self.pyodide = await loadPyodide();
@@ -9,30 +9,16 @@ async function loadAndRunPython() {
     console.log("colormath installed successfully");
     await micropip.install("/run_deps/spectra-0.0.11-py3-none-any.whl");
     console.log("spectra installed successfully");
-    await micropip.install("pygments");  // for some reason it needs to be installed separately
-    console.log("pygments installed successfully");
-    // MultiQC pins 2.7.1, and Pyodide only has 2.7.0, so we need to override here:
-    await micropip.install("pydantic==2.7.*");  // pyodide only has 2.7.0, not 2.7.1
-    console.log("pydantic installed successfully");
-
-    // Now we want to install multiqc with all other dependencies _except_ kaleido,
-    // which is not needed for the browser-based setup, and it doesn't have 
-    // platform-agnostic wheels. 
-    // As a workaround, manually fetching the dependency list from PyPI:
+    // kaleido has no pure-Python wheel; it and Pillow are only for flat image export.
+    // Markers stay on so micropip picks the emscripten polars build.
     const response = await fetch(`https://pypi.org/pypi/multiqc/json`);
     const packageData = await response.json();
-    let dependencies = packageData.info["requires_dist"];
-    // Removing all "extras" dependencies:
-    dependencies = dependencies.filter(dep => !dep.includes("; extra =="));
-    // Removing any other possible environment markers:
-    dependencies = dependencies.map(dep => dep.split(";")[0].trim());
-    // And installing the remaining dependencies one by one:
-    for (const dep of dependencies) {
-      if (dep.includes("pydantic")) continue  // pydantic was already installed above
-      if (dep.includes("kaleido") || dep.includes("Pillow")) continue  // only needed only for the flat plot export
-      console.log("Installing " + dep);
-      await micropip.install(dep);
-    }
+    const dependencies = packageData.info["requires_dist"].filter(
+      (dep) => !dep.includes("extra ==") && !/^(kaleido|Pillow)\b/.test(dep),
+    );
+    // MultiQC imports pygments without declaring it
+    dependencies.push("pygments");
+    await micropip.install(dependencies);
     // Finally, installing 'multiqc' without dependencies
     await self.pyodide.runPythonAsync(`
 import asyncio

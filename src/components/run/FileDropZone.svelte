@@ -1,12 +1,19 @@
 <script>
   import { currentDirectory } from "@components/store";
 
-  export let files = "";
-  export let pyodide_ready = false;
-  export let browser_supported = false;
+  /**
+   * @typedef {Object} Props
+   * @property {string} [files]
+   * @property {boolean} [pyodide_ready]
+   * @property {boolean} [browser_supported]
+   * @property {import('svelte').Snippet} [spinner]
+   */
 
-  let drag_hover = false;
-  let drag_counter = 0;
+  /** @type {Props} */
+  let { files = "", pyodide_ready = false, browser_supported = false, spinner } = $props();
+
+  let drag_hover = $state(false);
+  let drag_counter = $state(0);
 
   async function handleDragDrop(e) {
     e.preventDefault();
@@ -35,18 +42,18 @@
   class="mr-1 flex h-full flex-col rounded-sm border border-dashed border-gray-600 px-4 py-6 text-gray-800 transition-opacity dark:border-gray-400 dark:text-gray-200"
   class:opacity-100={drag_hover || files}
   class:opacity-60={!drag_hover && !files}
-  on:dragenter={(e) => {
+  ondragenter={(e) => {
     drag_counter++;
     drag_hover = pyodide_ready; // Only show hover effect if Pyodide is ready
   }}
-  on:dragleave={(e) => {
+  ondragleave={(e) => {
     drag_counter--;
     if (drag_counter === 0) {
       drag_hover = false;
     }
   }}
-  on:drop={handleDragDrop}
-  on:dragover={(e) => e.preventDefault()}
+  ondrop={handleDragDrop}
+  ondragover={(e) => e.preventDefault()}
 >
   <div
     class="flex hidden h-full w-full items-center text-center text-red-400"
@@ -58,8 +65,10 @@
       <a
         href="https://developer.mozilla.org/en-US/docs/Web/API/Window/showDirectoryPicker#browser_compatibility"
         target="_blank"
-        class="typo-link">see supported browsers</a
-      >).
+        class="typo-link"
+      >
+        see supported browsers
+      </a>).
     </div>
   </div>
   <div
@@ -75,7 +84,7 @@
     class:hidden={!browser_supported || pyodide_ready}
   >
     <div class="w-full">
-      <slot name="spinner" />
+      {@render spinner?.()}
     </div>
   </div>
   <div
@@ -90,9 +99,10 @@
         (<a
           class="typo-link"
           href="/examples/rna-seq/data.zip"
-          on:click={() => alert("Unzip the file and drag the directory onto the drop zone!")}
-          >Download example data</a
-        >)
+          onclick={() => alert("Unzip the file and drag the directory onto the drop zone!")}
+        >
+          Download example data
+        </a>)
       </p>
     </div>
   </div>

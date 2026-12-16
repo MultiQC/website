@@ -8,22 +8,20 @@ const reports = await getCollection("example-reports");
 
 <PageLayout title="Example reports" subtitle="See examples of typical MultiQC outputs.">
   <div class="row">
-    {
-      reports.map((report) => (
-        <div class="col-full md:col-6 mt-8">
-          <Card>
-            <h3 class="typo-h4 mb-4">
-              <a href={report.slug}>{report.data.title}</a>
-            </h3>
-            <p class="typo-body mb-4 flex-1">{report.data.description}</p>
-            <div>
-              <Button to={report.slug} variant="primary" size="sm" arrow={true} client:visible>
-                See report details
-              </Button>
-            </div>
-          </Card>
-        </div>
-      ))
-    }
+    {reports.map((report) => (
+      <div class="col-full md:col-6 mt-8">
+        <Card>
+          <h3 class="typo-h4 mb-4">
+            <a href={report.id}>{report.data.title}</a>
+          </h3>
+          <p class="typo-body mb-4 flex-1">{report.data.description}</p>
+          <div>
+            <Button to={report.id} variant="primary" size="sm" arrow={true} client:visible>
+              See report details
+            </Button>
+          </div>
+        </Card>
+      </div>
+    ))}
   </div>
 </PageLayout>

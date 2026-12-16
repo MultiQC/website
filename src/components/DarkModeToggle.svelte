@@ -6,9 +6,8 @@
   // <Icon name="ph:moon-bold" class="inline h-4 w-4 text-gray-600 dark:text-gray-300" />
   const icon_ph_moon_bold = `<svg viewBox="0 0 256 256" class="inline h-4 w-4 text-gray-600 dark:text-gray-300" astro-icon="ph:moon-bold"><path fill="currentColor" d="M228.1 149.1a12 12 0 0 0-11.6-8.5 11.4 11.4 0 0 0-3.3.6 80 80 0 0 1-98.3-98.4 13.5 13.5 0 0 0 .4-2.8 12 12 0 0 0-7.5-11.8 12.6 12.6 0 0 0-7.9-.4A104 104 0 1 0 228.2 156a12.5 12.5 0 0 0-.1-6.9zM128 208A80 80 0 0 1 88.1 58.6a104.2 104.2 0 0 0 109.3 109.3A80.4 80.4 0 0 1 128 208z"></path></svg>`;
 
-  $: theme = "dark";
   onMount(() => {
-    theme = localStorage.getItem("theme") || "dark";
+    const theme = localStorage.getItem("theme") || "dark";
     if (theme === "light") {
       switchLight();
     } else if (theme === "dark") {
@@ -20,7 +19,6 @@
     document.documentElement.classList.remove("dark");
     document.documentElement.classList.remove("verydark");
     localStorage.setItem("theme", "light");
-    theme = "light";
   };
   const switchDark = (e: MouseEvent) => {
     // Triple click
@@ -45,7 +43,6 @@
       }
     }
     localStorage.setItem("theme", "dark");
-    theme = "dark";
   };
 
   function updateCursor(e: MouseEvent | TouchEvent) {
@@ -56,10 +53,13 @@
   }
 </script>
 
-<button class="rounded-full bg-gray-800 px-2 py-1" title="Toggle between light and dark theme">
-  <button on:click={() => switchLight()}>{@html icon_ph_sun_bold}</button>
-  <button on:click={(e) => switchDark(e)}>{@html icon_ph_moon_bold}</button>
-</button>
+<div
+  class="inline-block rounded-full bg-gray-800 px-2 py-1"
+  title="Toggle between light and dark theme"
+>
+  <button onclick={() => switchLight()}>{@html icon_ph_sun_bold}</button>
+  <button onclick={(e) => switchDark(e)}>{@html icon_ph_moon_bold}</button>
+</div>
 
 <style type="text/css">
   /* Flashlight Overlay */

@@ -4,24 +4,18 @@ import NavbarMenuMobile from "@components/navbar/NavbarMenuMobile.svelte";
 
 import HeroBackgroundSrc from "@assets/images/background.png";
 import { getImage } from "astro:assets";
+import type { Heading, NavItem } from "../../config";
 const optimizedBackground = await getImage({ src: HeroBackgroundSrc, format: "webp" });
 
 const location = Astro.url;
 
 export interface Props {
   title?: string;
-  headings?: {
-    text: string;
-    slug: string;
-    depth: number;
-  }[];
-  navbarItems: {
-    text: string;
-    slug: string;
-  }[];
+  headings?: Heading[];
+  navbarItems?: NavItem[];
 }
 
-const navPages = [
+const navPages: NavItem[] = [
   { slug: "https://docs.seqera.io/multiqc", text: "Documentation", text_sm: "Docs" },
   { slug: "/example-reports/", text: "Examples" },
   { slug: "https://docs.seqera.io/multiqc/modules/", text: "Supported Tools", text_sm: "Tools" },
@@ -38,7 +32,7 @@ const navPages = [
   { slug: "https://community.seqera.io/multiqc", text: "Forums" },
 ];
 
-const { title, headings = [], navbarItems = navPages } = Astro.props;
+const { headings = [], navbarItems = navPages } = Astro.props;
 
 // NB: We pass the SVG icons as children to the NavbarMenuMobile component
 // because we want to render at build. Svelte icons package renders on page load, gives a flicker.

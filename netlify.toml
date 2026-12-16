@@ -93,10 +93,10 @@
 #
 [build]
   publish = "dist/"
-  command = "git clone --depth 1 https://github.com/MultiQC/MultiQC.git ../MultiQC && npm run build"
+  command = "npm run build"
 
 [build.environment]
-    NODE_VERSION = "20.11.0"
+    NODE_VERSION = "24"
 
 [[headers]]
   for = "/_astro/*"

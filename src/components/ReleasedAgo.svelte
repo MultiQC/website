@@ -1,5 +1,9 @@
 <script lang="ts">
-  export let released_time: string;
+  interface Props {
+    released_time: string;
+  }
+
+  let { released_time }: Props = $props();
 
   function millisToText(ms: number) {
     const time = {
@@ -19,6 +23,6 @@
   let tDelta = Date.now() - new Date(released_time).getTime();
 </script>
 
-<div class="typo-small mb-6 block text-xs text-gray-300">
+<div class="mb-6 block typo-small text-xs text-gray-300">
   {millisToText(tDelta)} ago
 </div>
