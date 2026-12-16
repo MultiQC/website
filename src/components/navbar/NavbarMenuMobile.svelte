@@ -3,19 +3,7 @@
   import NavbarToc from "@components/navbar/NavbarToc.svelte";
 
   import HeroBackgroundSrc from "@assets/images/background.png?url";
-  import docsearch from "@docsearch/js/docsearch";
-  import "@docsearch/css";
-  import { onMount } from "svelte";
   import type { Heading, NavItem } from "../../config";
-
-  onMount(() => {
-    docsearch({
-      container: "#mobileSearch",
-      appId: "V0JDBH4NO9",
-      apiKey: "7dbf54c298bba90faba20e714a99550a",
-      indices: ["multiqc"],
-    });
-  });
 
   const icon_mdi_menu = `<svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" role="img" class="h-8 w-8 iconify iconify--mdi" width="1em" height="1em" viewBox="0 0 24 24"><path fill="currentColor" d="M3 6h18v2H3V6m0 5h18v2H3v-2m0 5h18v2H3v-2Z"></path></svg>`;
   const icon_external_link = `<svg xmlns="http://www.w3.org/2000/svg" class="h-3 w-3 ml-1 inline-block" width="1em" height="1em" viewBox="0 0 24 24"><path fill="currentColor" d="M14 3v2h3.59l-9.83 9.83l1.41 1.41L19 6.41V10h2V3m-2 16H5V5h7V3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7h-2z"/></svg>`;
@@ -58,7 +46,6 @@
   </a>
   <NavbarToc {headings} />
 
-  <div id="mobileSearch" class="h-8"></div>
   <button class="text-white" onclick={toggleNavOpened} title="Open navigation">
     {@html icon_mdi_menu}
   </button>

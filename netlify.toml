@@ -102,8 +102,3 @@
   for = "/_astro/*"
   [headers.values]
     Cache-Control = "public, max-age=604800, immutable"
-
-[[plugins]]
-package = "@algolia/netlify-plugin-crawler"
-  [plugins.inputs]
-  template = "hierarchical"
